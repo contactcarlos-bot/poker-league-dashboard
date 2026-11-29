@@ -499,16 +499,62 @@ if st.session_state["show_print_sheet"]:
     st.components.v1.html(
         f"""
         <style>
-            body {{ font-family: Arial, sans-serif; color: #111; margin: 16px; }}
-            .print-btn {{
-                padding: 8px 14px; font-size: 14px; font-weight: bold;
-                cursor: pointer; margin-bottom: 14px;
+            body {{
+                font-family: Arial, sans-serif;
+                color: #111111;
+                background: #ffffff;
+                margin: 0;
+                padding: 16px;
+                border-radius: 8px;
             }}
-            .grid {{ display: flex; gap: 24px; align-items: flex-start; }}
-            table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
-            th, td {{ border: 1px solid #ccc; padding: 6px 10px; text-align: left; }}
-            th {{ background: #f2f2f2; }}
-            @media print {{ .print-btn {{ display: none; }} }}
+            h3 {{
+                color: #111111;
+                margin-top: 0;
+                margin-bottom: 10px;
+            }}
+            .print-btn {{
+                padding: 8px 14px;
+                font-size: 14px;
+                font-weight: bold;
+                color: #111111;
+                background: #f0f2f6;
+                border: 1px solid #888888;
+                border-radius: 6px;
+                cursor: pointer;
+                margin-bottom: 14px;
+            }}
+            .print-btn:hover {{
+                background: #e2e6ee;
+            }}
+            .grid {{
+                display: flex;
+                gap: 24px;
+                align-items: flex-start;
+            }}
+            table {{
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 13px;
+                color: #111111;
+                background: #ffffff;
+            }}
+            th, td {{
+                border: 1px solid #bbbbbb;
+                padding: 6px 10px;
+                text-align: left;
+                color: #111111;
+            }}
+            th {{
+                background: #e9ecef;
+                font-weight: 700;
+            }}
+            tr:nth-child(even) td {{
+                background: #f8f9fa;
+            }}
+            @media print {{
+                body {{ padding: 0; border-radius: 0; }}
+                .print-btn {{ display: none; }}
+            }}
         </style>
         <button class="print-btn" onclick="window.print()">🖨️ Print This Sheet</button>
         <div class="grid">
