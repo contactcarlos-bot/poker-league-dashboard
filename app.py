@@ -778,4 +778,3 @@ st.markdown("---")
 st.info(
     "📋 **League Notice:** For schedule changes, blind structure, or dispute resolution, please contact your League Commissioner: **Michael Craft** 👑. If you know you will **not** be able to attend this week's game, please notify Co-Commissioner **Todd Kinsell** 💼 as early as possible!"
 )
-```[cite: 1]
