@@ -26,6 +26,9 @@ if "active_season_choice" not in st.session_state:
 if "is_admin" not in st.session_state:
     st.session_state["is_admin"] = False
 
+if "show_print_sheet" not in st.session_state:
+    st.session_state["show_print_sheet"] = False
+
 selected_season = st.session_state["active_season_choice"]
 
 # =========================================================================
@@ -68,10 +71,6 @@ else:
     TARGET_WORKSHEET = "Form Responses 1"
     season_total_weeks = 17
     st.title("🏆 Dirty Town Poker League - Season XLVII")
-
-# 🚨 TOP BANNER ANNOUNCEMENT
-#if "Season XLIX" in selected_season:
-#    st.info("🃏 **SEASON XLIX IS LIVE!** Welcome to the new season! Check standings and game logs below.")
 
 # =========================================================================
 # 🎨 CUSTOM CSS: PRECISE METRIC FONT SCALING & LAYOUT DESIGN
@@ -444,7 +443,7 @@ st.dataframe(
     use_container_width=True,
     hide_index=False,
     column_config={
-        "Player Name": st.column_config.TextColumn("♠️️ Player"),
+        "Player Name": st.column_config.TextColumn("♠ Player"),
         "Total Points": st.column_config.NumberColumn("🔥 Total Points", format="%d pts"),
         "Last Game Points": st.column_config.NumberColumn("💥 Last Game", format="+%d"),
         "Games Played": st.column_config.NumberColumn("🏃‍♂️ Played", format=f"%d / {season_total_weeks}", alignment="center"),
@@ -454,6 +453,78 @@ st.dataframe(
         "Final Tables": st.column_config.NumberColumn("🃏 FT", alignment="center"),
     }
 )
+
+# =========================================================================
+# 🖨️ PRINTABLE RANKINGS SHEET (SEASON TOTALS & LAST GAME SIDE-BY-SIDE)
+# =========================================================================
+season_ranked = leaderboard[["Player Name", "Total Points"]].sort_values(
+    by=["Total Points", "Player Name"], ascending=[False, True]
+).reset_index(drop=True)
+season_ranked.index = season_ranked.index + 1
+
+last_game_ranked = leaderboard[leaderboard["Last Game Points"] > 0][
+    ["Player Name", "Last Game Points"]
+].sort_values(
+    by=["Last Game Points", "Player Name"], ascending=[False, True]
+).reset_index(drop=True)
+last_game_ranked.index = last_game_ranked.index + 1
+
+max_rows = max(len(season_ranked), len(last_game_ranked))
+sheet_df = pd.DataFrame({
+    "Rank (Season)": range(1, max_rows + 1),
+    "Season Leader": season_ranked["Player Name"].reindex(range(1, max_rows + 1), fill_value=""),
+    "Season Points": season_ranked["Total Points"].reindex(range(1, max_rows + 1), fill_value=""),
+    "Rank (Last Game)": range(1, max_rows + 1),
+    "Last Game Leader": last_game_ranked["Player Name"].reindex(range(1, max_rows + 1), fill_value=""),
+    "Last Game Points": last_game_ranked["Last Game Points"].reindex(range(1, max_rows + 1), fill_value=""),
+})
+
+btn_col1, btn_col2 = st.columns([1, 1])
+with btn_col1:
+    if st.button("🖨️ Printable Rankings Sheet", key="toggle_print_sheet_btn"):
+        st.session_state["show_print_sheet"] = not st.session_state["show_print_sheet"]
+
+with btn_col2:
+    csv_bytes = sheet_df.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label="📥 Download Rankings Sheet (CSV)",
+        data=csv_bytes,
+        file_name=f"{TARGET_WORKSHEET.replace(' ', '_')}_rankings_sheet.csv",
+        mime="text/csv",
+        key="download_rankings_csv_btn",
+    )
+
+if st.session_state["show_print_sheet"]:
+    st.markdown("#### 📄 Printable Rankings Sheet")
+    st.components.v1.html(
+        f"""
+        <style>
+            body {{ font-family: Arial, sans-serif; color: #111; margin: 16px; }}
+            .print-btn {{
+                padding: 8px 14px; font-size: 14px; font-weight: bold;
+                cursor: pointer; margin-bottom: 14px;
+            }}
+            .grid {{ display: flex; gap: 24px; align-items: flex-start; }}
+            table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
+            th, td {{ border: 1px solid #ccc; padding: 6px 10px; text-align: left; }}
+            th {{ background: #f2f2f2; }}
+            @media print {{ .print-btn {{ display: none; }} }}
+        </style>
+        <button class="print-btn" onclick="window.print()">🖨️ Print This Sheet</button>
+        <div class="grid">
+            <div style="flex: 1;">
+                <h3>Season Total Points</h3>
+                {season_ranked.to_html(index=True)}
+            </div>
+            <div style="flex: 1;">
+                <h3>Last Game Points ({last_game_date or 'Latest'})</h3>
+                {last_game_ranked.to_html(index=True)}
+            </div>
+        </div>
+        """,
+        height=650,
+        scrolling=True,
+    )
 
 # =========================================================================
 # 🎉 NIGHTLY BOUNTIES & WILDCARDS
@@ -619,7 +690,7 @@ with st.expander("⚙️ Secure League Admin Portal"):
         
     if st.session_state["is_admin"]:
         st.success("Access Verified.")
-        st.markdown("#### 🏃‍♂️️ Quick-Add New Surprise Player")
+        st.markdown("#### 🏃‍♂ Quick-Add New Surprise Player")
         new_guest_name = st.text_input("Type Full Name of New Player:", key="active_panel_guest_box")
         if st.button("➕ Add Player To Tonight's Dropdowns", key="active_panel_guest_btn"):
             if new_guest_name.strip():
@@ -707,12 +778,4 @@ st.markdown("---")
 st.info(
     "📋 **League Notice:** For schedule changes, blind structure, or dispute resolution, please contact your League Commissioner: **Michael Craft** 👑. If you know you will **not** be able to attend this week's game, please notify Co-Commissioner **Todd Kinsell** 💼 as early as possible!"
 )
-
-#st.error("🚨 **Please note:** The Game on Friday, December 25th is **Canceled.**")
-
-
-#st.info(
-#    "📋 **League Notice:** For schedule changes, blind structure, or dispute resolution, please contact your League Commissioner: **Michael Craft** 👑. If you know you will **not** be able to attend this week's game, please notify Co-Commissioner **Todd Kinsell** 💼 as early as possible!\n\n"
-#    "🚨 **Please note:** The Game on Friday, December 25th is **Canceled.**"
-#)
-#st.info("📋 **League Notice:** For schedule changes, blind structure, or dispute resolution, please contact your League Commissioner: **Michael Craft** 👑. If you know you will **not** be able to attend this week's game, please notify Co-Commissioner **Todd Kinsell** 💼 as early as possible! Please note: The Game on Friday, December 25th is **Canceled.**")
+```[cite: 1]
