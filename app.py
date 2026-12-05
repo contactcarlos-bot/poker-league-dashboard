@@ -631,7 +631,7 @@ if st.session_state["show_print_sheet"]:
                 border-radius: 4px;
                 padding: 5px 8px;
                 margin-bottom: 8px;
-                font-size: 10px;
+                font-size: 12px;
             }}
             .info-strip div + div {{
                 margin-top: 3px;
@@ -657,7 +657,7 @@ if st.session_state["show_print_sheet"]:
             table {{
                 border-collapse: collapse;
                 width: 100%;
-                font-size: 11.5px;
+                font-size: 12px;
             }}
             th {{
                 text-align: left;
