@@ -455,9 +455,37 @@ st.dataframe(
 )
 
 # =========================================================================
-# 🖨️ PRINTABLE RANKINGS SHEET (SEASON TOTALS & LAST GAME SIDE-BY-SIDE)
+# 🎉 PARSE NIGHTLY BOUNTIES & WILDCARDS (NEEDED FOR PRINT SHEET & EXPANDER)
 # =========================================================================
-season_ranked = leaderboard[["Player Name", "Total Points"]].sort_values(
+high_hand_records = []
+spin_wheel_records = []
+
+if len(cleaned_rows) > 1:
+    for row in cleaned_rows[1:]:
+        g_date = str(row[1]).strip().split()[0] if len(row) >= 3 else str(row[0]).strip().split()[0]
+        if len(row) >= 4 and row[3].strip():
+            for line in row[3].strip().split('\n'):
+                if line.strip():
+                    parts = line.split("-", 1) if "-" in line else [line, "Prize Logged"]
+                    high_hand_records.append({
+                        "Date": g_date,
+                        "Player Name": parts[0].strip().title(),
+                        "Prize Won": parts[1].strip()
+                    })
+        if len(row) >= 5 and row[4].strip():
+            for line in row[4].strip().split('\n'):
+                if line.strip():
+                    parts = line.split("-", 1) if "-" in line else [line, "Prize Logged"]
+                    spin_wheel_records.append({
+                        "Date": g_date,
+                        "Player Name": parts[0].strip().title(),
+                        "Prize Won": parts[1].strip()
+                    })
+
+# =========================================================================
+# 🖨️ PRINTABLE RANKINGS SHEET (SINGLE 8.5" x 11" LETTER PAGE LAYOUT)
+# =========================================================================
+season_ranked = leaderboard[["Player Name", "Total Points", "Games Played"]].sort_values(
     by=["Total Points", "Player Name"], ascending=[False, True]
 ).reset_index(drop=True)
 season_ranked.index = season_ranked.index + 1
@@ -474,10 +502,57 @@ sheet_df = pd.DataFrame({
     "Rank (Season)": range(1, max_rows + 1),
     "Season Leader": season_ranked["Player Name"].reindex(range(1, max_rows + 1), fill_value=""),
     "Season Points": season_ranked["Total Points"].reindex(range(1, max_rows + 1), fill_value=""),
+    "Games Played": season_ranked["Games Played"].reindex(range(1, max_rows + 1), fill_value=""),
     "Rank (Last Game)": range(1, max_rows + 1),
     "Last Game Leader": last_game_ranked["Player Name"].reindex(range(1, max_rows + 1), fill_value=""),
     "Last Game Points": last_game_ranked["Last Game Points"].reindex(range(1, max_rows + 1), fill_value=""),
 })
+
+# Dynamic Season Progress & Post-Season Info for Print Header
+games_remaining_print = max(0, season_total_weeks - total_games_played)
+season_title_clean = selected_season.split(" (")[0]
+
+if "Season XLIX" in selected_season:
+    postseason_summary_html = (
+        "<strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games min. to qualify) &nbsp;|&nbsp; "
+        "<strong>👑 Tournament of Champions (TOC):</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)"
+    )
+elif "Season XLVIII" in selected_season:
+    postseason_summary_html = (
+        "<strong>🛰️ Satellite Winner:</strong> James Arndt (Sep 26, 2026) &nbsp;|&nbsp; "
+        "<strong>👑 TOC Grand Champion:</strong> Steve Battard (Oct 3, 2026)"
+    )
+else:
+    postseason_summary_html = (
+        "<strong>🛰️ Satellite Winner:</strong> Rob Christian (May 30, 2026) &nbsp;|&nbsp; "
+        "<strong>👑 TOC Grand Champion:</strong> Dustan Mulkey (June 6, 2026)"
+    )
+
+# Latest Nightly Specials (filtered to the most recent game date)
+latest_hh_items = [
+    f"{r['Player Name']} ({r['Prize Won']})"
+    for r in high_hand_records if r["Date"] == last_game_date
+]
+latest_ws_items = [
+    f"{r['Player Name']} ({r['Prize Won']})"
+    for r in spin_wheel_records if r["Date"] == last_game_date
+]
+
+latest_hh_text = ", ".join(latest_hh_items) if latest_hh_items else "None logged"
+latest_ws_text = ", ".join(latest_ws_items) if latest_ws_items else "None logged"
+
+# Build clean lineless HTML rows for Season & Last Game tables
+season_rows_html = "".join(
+    f"<tr><td class='num'>{idx}</td><td>{row['Player Name']}</td>"
+    f"<td class='num'>{int(row['Games Played'])}</td><td class='num'><strong>{int(row['Total Points'])}</strong></td></tr>"
+    for idx, row in season_ranked.iterrows()
+)
+
+last_game_rows_html = "".join(
+    f"<tr><td class='num'>{idx}</td><td>{row['Player Name']}</td>"
+    f"<td class='num'><strong>+{int(row['Last Game Points'])}</strong></td></tr>"
+    for idx, row in last_game_ranked.iterrows()
+)
 
 btn_col1, btn_col2 = st.columns([1, 1])
 with btn_col1:
@@ -495,115 +570,202 @@ with btn_col2:
     )
 
 if st.session_state["show_print_sheet"]:
-    st.markdown("#### 📄 Printable Rankings Sheet")
+    st.markdown("#### 📄 Printable Rankings Sheet (Formatted for 8.5\" × 11\")")
     st.components.v1.html(
         f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
         <style>
+            @page {{
+                size: letter portrait;
+                margin: 0.3in 0.35in;
+            }}
+            * {{
+                box-sizing: border-box;
+            }}
             body {{
-                font-family: Arial, sans-serif;
+                font-family: Arial, Helvetica, sans-serif;
                 color: #111111;
                 background: #ffffff;
                 margin: 0;
-                padding: 16px;
-                border-radius: 8px;
-            }}
-            h3 {{
-                color: #111111;
-                margin-top: 0;
-                margin-bottom: 10px;
+                padding: 12px 16px;
+                font-size: 11px;
+                line-height: 1.25;
             }}
             .print-btn {{
-                padding: 8px 14px;
-                font-size: 14px;
+                padding: 7px 14px;
+                font-size: 13px;
                 font-weight: bold;
                 color: #111111;
                 background: #f0f2f6;
                 border: 1px solid #888888;
-                border-radius: 6px;
+                border-radius: 5px;
                 cursor: pointer;
-                margin-bottom: 14px;
+                margin-bottom: 10px;
             }}
             .print-btn:hover {{
                 background: #e2e6ee;
             }}
+            .header-banner {{
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                border-bottom: 2px solid #222222;
+                padding-bottom: 4px;
+                margin-bottom: 6px;
+            }}
+            .header-banner h2 {{
+                margin: 0;
+                font-size: 15px;
+                letter-spacing: 0.02em;
+            }}
+            .season-progress {{
+                font-size: 11px;
+                font-weight: bold;
+                color: #222222;
+            }}
+            .info-strip {{
+                background: #f4f6f8;
+                border: 1px solid #d0d7de;
+                border-radius: 4px;
+                padding: 5px 8px;
+                margin-bottom: 8px;
+                font-size: 10px;
+            }}
+            .info-strip div + div {{
+                margin-top: 3px;
+            }}
             .grid {{
                 display: flex;
-                gap: 24px;
+                gap: 18px;
                 align-items: flex-start;
+            }}
+            .col-season {{
+                flex: 1.2;
+            }}
+            .col-last {{
+                flex: 1;
+            }}
+            h3 {{
+                margin: 0 0 4px 0;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                color: #222222;
             }}
             table {{
                 border-collapse: collapse;
                 width: 100%;
-                font-size: 13px;
-                color: #111111;
-                background: #ffffff;
-            }}
-            th, td {{
-                border: 1px solid #bbbbbb;
-                padding: 6px 10px;
-                text-align: left;
-                color: #111111;
+                font-size: 10.5px;
             }}
             th {{
-                background: #e9ecef;
+                text-align: left;
+                padding: 3px 5px;
+                border-bottom: 1.5px solid #333333;
+                background: #eceff3;
                 font-weight: 700;
             }}
+            td {{
+                padding: 2px 5px;
+                border: none;
+            }}
             tr:nth-child(even) td {{
-                background: #f8f9fa;
+                background: #f7f8fa;
+            }}
+            .num {{
+                text-align: right;
+                white-space: nowrap;
+            }}
+            th.num {{
+                text-align: right;
             }}
             @media print {{
-                body {{ padding: 0; border-radius: 0; }}
-                .print-btn {{ display: none; }}
+                body {{
+                    padding: 0;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }}
+                .print-btn {{
+                    display: none;
+                }}
             }}
         </style>
-        <button class="print-btn" onclick="window.print()">🖨️ Print This Sheet</button>
-        <div class="grid">
-            <div style="flex: 1;">
-                <h3>Season Total Points</h3>
-                {season_ranked.to_html(index=True)}
+        </head>
+        <body>
+            <button class="print-btn" onclick="window.print()">🖨️ Print Single-Page Sheet (8.5" × 11")</button>
+
+            <div class="header-banner">
+                <h2>🏆 Dirty Town Poker League — {season_title_clean}</h2>
+                <div class="season-progress">
+                    Games Played: {total_games_played} of {season_total_weeks} &nbsp;|&nbsp; Remaining: {games_remaining_print} &nbsp;|&nbsp; Thru: {last_game_date or 'N/A'}
+                </div>
             </div>
-            <div style="flex: 1;">
-                <h3>Last Game Points ({last_game_date or 'Latest'})</h3>
-                {last_game_ranked.to_html(index=True)}
+
+            <div class="info-strip">
+                <div>{postseason_summary_html}</div>
+                <div>
+                    <strong>🪵 Last High Hand ({last_game_date or 'Latest'}):</strong> {latest_hh_text} &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <strong>🎡 Ace of Spades Wheel Spin:</strong> {latest_ws_text}
+                </div>
             </div>
-        </div>
+
+            <div class="grid">
+                <div class="col-season">
+                    <h3>Season Standings</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="num">#</th>
+                                <th>Player</th>
+                                <th class="num">GP</th>
+                                <th class="num">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {season_rows_html}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="col-last">
+                    <h3>Last Game Results ({last_game_date or 'Latest'})</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="num">#</th>
+                                <th>Player</th>
+                                <th class="num">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {last_game_rows_html}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </body>
+        </html>
         """,
-        height=650,
+        height=720,
         scrolling=True,
     )
 
 # =========================================================================
-# 🎉 NIGHTLY BOUNTIES & WILDCARDS
+# 🎉 NIGHTLY BOUNTIES & WILDCARDS EXPANDER
 # =========================================================================
-if len(cleaned_rows) > 1:
-    high_hand_records = []
-    spin_wheel_records = []
-    
-    for row in cleaned_rows[1:]:
-        g_date = str(row[1]).strip().split()[0] if len(row) >= 3 else str(row[0]).strip().split()[0]
-        if len(row) >= 4 and row[3].strip():
-            for line in row[3].strip().split('\n'):
-                if line.strip():
-                    parts = line.split("-", 1) if "-" in line else [line, "Prize Logged"]
-                    high_hand_records.append({"Date": g_date, "Player Name": parts[0].strip().title(), "Prize Won": parts[1].strip()})
-        if len(row) >= 5 and row[4].strip():
-            for line in row[4].strip().split('\n'):
-                if line.strip():
-                    parts = line.split("-", 1) if "-" in line else [line, "Prize Logged"]
-                    spin_wheel_records.append({"Date": g_date, "Player Name": parts[0].strip().title(), "Prize Won": parts[1].strip()})
-                    
-    if high_hand_records or spin_wheel_records:
-        st.markdown("---")
-        with st.expander("🎉 View Nightly Specials & Special Bounties History"):
-            w_col1, w_col2 = st.columns(2)
-            with w_col1:
-                st.markdown("### 🪵 High Hand Elite Logs")
-                if high_hand_records: 
-                    st.dataframe(pd.DataFrame(high_hand_records).sort_values(by="Date", ascending=False), use_container_width=True, hide_index=True)
-            with w_col2:
-                st.markdown("### 🎡 Ace of Spades Wheel Spins")
-                if spin_wheel_records: 
-                    st.dataframe(pd.DataFrame(spin_wheel_records).sort_values(by="Date", ascending=False), use_container_width=True, hide_index=True)
+if high_hand_records or spin_wheel_records:
+    st.markdown("---")
+    with st.expander("🎉 View Nightly Specials & Special Bounties History"):
+        w_col1, w_col2 = st.columns(2)
+        with w_col1:
+            st.markdown("### 🪵 High Hand Elite Logs")
+            if high_hand_records: 
+                st.dataframe(pd.DataFrame(high_hand_records).sort_values(by="Date", ascending=False), use_container_width=True, hide_index=True)
+        with w_col2:
+            st.markdown("### 🎡 Ace of Spades Wheel Spins")
+            if spin_wheel_records: 
+                st.dataframe(pd.DataFrame(spin_wheel_records).sort_values(by="Date", ascending=False), use_container_width=True, hide_index=True)
 
 # =========================================================================
 # 🏅 POST-SEASON BRACKETS SYSTEM
