@@ -514,8 +514,8 @@ season_title_clean = selected_season.split(" (")[0]
 
 if "Season XLIX" in selected_season:
     postseason_summary_html = (
-        "<strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games to qualify) &nbsp;|&nbsp; "
-        "<strong>👑 Tournament of Champions:</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)"
+        "<strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games min. to qualify) &nbsp;|&nbsp; "
+        "<strong>👑 Tournament of Champions (TOC):</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)"
     )
 elif "Season XLVIII" in selected_season:
     postseason_summary_html = (
@@ -631,7 +631,7 @@ if st.session_state["show_print_sheet"]:
                 border-radius: 4px;
                 padding: 5px 8px;
                 margin-bottom: 8px;
-                font-size: 11px;
+                font-size: 10px;
             }}
             .info-strip div + div {{
                 margin-top: 3px;
@@ -702,14 +702,6 @@ if st.session_state["show_print_sheet"]:
                 </div>
             </div>
 
-            <div class="info-strip">
-                <div>{postseason_summary_html}</div>
-                <div>
-                    <strong>🪵 Last High Hand ({last_game_date or 'Latest'}):</strong> {latest_hh_text} &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <strong>🎡 Ace of Spades Wheel Spin:</strong> {latest_ws_text}
-                </div>
-            </div>
-
             <div class="grid">
                 <div class="col-season">
                     <h3>Season Standings</h3>
@@ -742,7 +734,16 @@ if st.session_state["show_print_sheet"]:
                             {last_game_rows_html}
                         </tbody>
                     </table>
+
+                    <div class="info-strip" style="margin-top: 12px; margin-bottom: 0;">
+                        <div><strong>🪵 Last High Hand ({last_game_date or 'Latest'}):</strong> {latest_hh_text}</div>
+                        <div><strong>🎡 Ace of Spades Wheel Spin:</strong> {latest_ws_text}</div>
+                    </div>
                 </div>
+            </div>
+
+            <div class="info-strip" style="margin-top: 10px; margin-bottom: 0;">
+                <div>{postseason_summary_html}</div>
             </div>
         </body>
         </html>
