@@ -514,8 +514,8 @@ season_title_clean = selected_season.split(" (")[0]
 
 if "Season XLIX" in selected_season:
     postseason_summary_html = (
-        "<strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games min. to qualify) &nbsp;|&nbsp; "
-        "<strong>👑 Tournament of Champions (TOC):</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)"
+        "<strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games to qualify) &nbsp;|&nbsp; "
+        "<strong>👑 Tournament of Champions:</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)"
     )
 elif "Season XLVIII" in selected_season:
     postseason_summary_html = (
