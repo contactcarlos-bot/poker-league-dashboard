@@ -514,18 +514,18 @@ season_title_clean = selected_season.split(" (")[0]
 
 if "Season XLIX" in selected_season:
     postseason_summary_html = (
-        "<strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games min. to qualify) &nbsp;|&nbsp; "
-        "<strong>👑 Tournament of Champions (TOC):</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)"
+        "<div><strong>🛰️ Satellite Match:</strong> Sat, Jan 30, 2027 @ 4:00 PM (8 games min. to qualify)</div>"
+        "<div><strong>👑 Tournament of Champions (TOC):</strong> Sat, Feb 6, 2027 @ 4:00 PM (Top 9 + Satellite Winner)</div>"
     )
 elif "Season XLVIII" in selected_season:
     postseason_summary_html = (
-        "<strong>🛰️ Satellite Winner:</strong> James Arndt (Sep 26, 2026) &nbsp;|&nbsp; "
-        "<strong>👑 TOC Grand Champion:</strong> Steve Battard (Oct 3, 2026)"
+        "<div><strong>🛰️ Satellite Winner:</strong> James Arndt (Sep 26, 2026)</div>"
+        "<div><strong>👑 TOC Grand Champion:</strong> Steve Battard (Oct 3, 2026)</div>"
     )
 else:
     postseason_summary_html = (
-        "<strong>🛰️ Satellite Winner:</strong> Rob Christian (May 30, 2026) &nbsp;|&nbsp; "
-        "<strong>👑 TOC Grand Champion:</strong> Dustan Mulkey (June 6, 2026)"
+        "<div><strong>🛰️ Satellite Winner:</strong> Rob Christian (May 30, 2026)</div>"
+        "<div><strong>👑 TOC Grand Champion:</strong> Dustan Mulkey (June 6, 2026)</div>"
     )
 
 # Latest Nightly Specials (filtered to the most recent game date)
