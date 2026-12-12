@@ -721,7 +721,7 @@ if st.session_state["show_print_sheet"]:
                 </div>
 
                 <div class="col-last">
-                    <h3>Last Game Results ({last_game_date or 'Latest'})</h3>
+                    <h3>Game Results ({last_game_date or 'Latest'})</h3>
                     <table>
                         <thead>
                             <tr>
